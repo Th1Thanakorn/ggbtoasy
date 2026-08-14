@@ -7,28 +7,38 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
+import javax.print.Doc;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
 public class XMLParser {
 
-    public static Document parse(String path) throws ParserConfigurationException, IOException, SAXException {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        factory.setNamespaceAware(true);
-        factory.setValidating(false);
+    private static DocumentBuilderFactory FACTORY = DocumentBuilderFactory.newInstance();
 
-        factory.setAttribute(
+    static {
+        FACTORY.setNamespaceAware(true);
+        FACTORY.setValidating(false);
+        FACTORY.setAttribute(
                 "http://java.sun.com/xml/jaxp/properties/schemaLanguage",
                 "http://www.w3.org/2001/XMLSchema"
         );
-        DocumentBuilder builder = factory.newDocumentBuilder();
+    }
+
+    public static Document parse(String path) throws ParserConfigurationException, IOException, SAXException {
+        DocumentBuilder builder = FACTORY.newDocumentBuilder();
         File file = new File(path);
         return builder.parse(file);
+    }
+
+    public static Document parse(InputStream stream) throws ParserConfigurationException, IOException, SAXException {
+        DocumentBuilder builder = FACTORY.newDocumentBuilder();
+        return builder.parse(stream);
     }
 
     public static GGBConstruction ggbParse(Document document) {
